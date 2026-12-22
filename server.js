@@ -25,9 +25,17 @@ app.get('/api/driver', (req, res) => {
 });
 
 // Update driver location & ETA (driver mobile app or management system can POST here)
+// Optional shared-secret auth: set DRIVER_TOKEN and send it as `Authorization: Bearer <token>`.
+const DRIVER_TOKEN = process.env.DRIVER_TOKEN;
+
 app.post('/api/driver/update', (req, res) => {
-  const { id, lat, lng, eta_minutes } = req.body;
-  if (typeof lat === 'number' && typeof lng === 'number') {
+  if (DRIVER_TOKEN && req.get('authorization') !== `Bearer ${DRIVER_TOKEN}`) {
+    return res.status(401).json({ ok: false, message: 'Unauthorized' });
+  }
+  const { id, lat, lng, eta_minutes } = req.body || {};
+  const validCoords = typeof lat === 'number' && typeof lng === 'number' &&
+    lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
+  if (validCoords) {
     driverState.id = id || driverState.id;
     driverState.lat = lat;
     driverState.lng = lng;
@@ -38,11 +46,20 @@ app.post('/api/driver/update', (req, res) => {
   return res.status(400).json({ ok: false, message: 'Invalid payload. Expect { lat: number, lng: number, eta_minutes?: number }' });
 });
 
+// Marketing landing page (merged from the TiLTNin99 repo)
+app.get('/home', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'home.html'));
+});
+
 // serve index.html for all other routes (optional SPA support)
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-app.listen(PORT, () => {
-  console.log(`Server listening on http://localhost:${PORT}`);
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Server listening on http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;

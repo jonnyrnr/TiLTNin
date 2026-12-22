@@ -2,3 +2,17 @@ node_modules/
 npm-debug.log
 .DS_Store
 *.log
+
+# Added by finish-up
+node_modules
+dist
+dist-ssr
+build
+.env
+.env.*
+!.env.example
+*.local
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea

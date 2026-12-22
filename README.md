@@ -1,35 +1,52 @@
-# TiLTNin - Tow Driver Tracking Demo
+# TiLTN Towing — Live Driver Tracker
 
-This repository contains a small demo web app that:
-- Shows a QR code linking to a phone number (tel:+1 602-579-5145).
-- Displays the tow driver's current location on a map and an estimated time of arrival (ETA).
-- Provides a simple backend API to GET the driver's current location and to POST updates from the driver's device.
+A small full-stack web app for **TilTN Towing and Transport** (Phoenix, AZ): customers see the tow driver's position on a live map with an ETA and can scan a QR code to call dispatch; the driver's phone or telematics system posts location updates to a simple REST API. Includes the company's marketing landing page.
 
-Quick start:
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
+<!-- Screenshot: add a capture of the running app at docs/screenshot.png and uncomment the line below -->
+<!-- ![Screenshot](docs/screenshot.png) -->
 
-2. Run the app:
-   ```bash
-   npm start
-   ```
+## Features
 
-3. Open:
-   - http://localhost:3000
+- **Live map** (Leaflet + OpenStreetMap) with the driver marker and ETA, polling every 5 s
+- **QR code** that dials the business phone (`tel:` URI)
+- **REST API:** `GET /api/driver`, `POST /api/driver/update` with coordinate validation
+- Optional **bearer-token auth** for updates (`DRIVER_TOKEN`)
+- **Landing page** at `/home` (merged from the `TiLTNin99` repo) whose tracker widget reads the live ETA from the API
+- Automated API smoke test + GitHub Actions CI
 
-How it works:
-- The frontend polls `GET /api/driver` every 5 seconds to get the driver's latest lat/lng and ETA.
-- Driver devices can POST live updates to `POST /api/driver/update` with body { lat, lng, eta_minutes }.
-- To integrate with a real driver's telematics system or mobile app, have that system POST location updates to the update endpoint or change the frontend to call your external API.
+## Getting started
 
-Replace backend with your real service:
-- Option A: Keep this frontend and point `public/app.js` to your real API host.
-- Option B: Replace or extend `server.js` to proxy to your backend microservice.
+```bash
+npm install
+npm start                    # http://localhost:3000  (tracker)  ·  /home (landing page)
+```
 
-Notes:
-- The QR code encodes a tel: URI (tel:+16025795145). Scanning opens the phone dialer on devices that support tel URIs.
-- For production, secure the location update endpoint (authentication / TLS) and consider push notifications or WebSockets for real-time updates instead of polling.
+Send a location update (e.g. from a driver app):
 
-License: MIT
+```bash
+curl -X POST http://localhost:3000/api/driver/update \
+  -H 'Content-Type: application/json' \
+  -d '{"lat":33.4255,"lng":-111.94,"eta_minutes":8}'
+```
+
+To require auth: `DRIVER_TOKEN=secret npm start` and add `-H 'Authorization: Bearer secret'`.
+
+## Tests
+
+```bash
+npm test
+```
+
+## Tech stack
+
+Node.js · Express 4 · Leaflet 1.9 · qrcodejs · node:test · GitHub Actions
+
+## Status
+
+**Working.** Fixed in this pass: the Leaflet `<script>`/`<link>` tags had invalid Subresource-Integrity hashes, so browsers blocked Leaflet and the map never loaded.
+
+**Next steps:** persist state (driver state is in memory), multiple drivers/jobs with per-job tracking links, WebSockets instead of polling, and a minimal driver-side page that shares GPS via `navigator.geolocation`.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
