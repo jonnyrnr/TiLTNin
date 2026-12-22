@@ -121,7 +121,7 @@
         }
         
         .map-placeholder {
-            background-image: url('https://i.imgur.com/gK7F2d1.png'); /* Static map image showing a route */
+            background-image: url('tracker-preview.jpg'); /* preview of the live tracker map (index.html) */
             background-size: cover;
             background-position: center;
             height: 400px;
@@ -273,9 +273,9 @@
     <section class="tracker">
         <div class="container">
             <h3>Live Service Tracker</h3>
-            <p><a href="/" style="color:inherit">Open the live map &amp; call QR code →</a></p>
+            <p><a href="index.html" style="color:inherit">Open the live map &amp; call QR code →</a></p>
             <div class="tracker-container">
-                <div class="map-placeholder">
+                <div class="map-placeholder" onclick="location.href='index.html'" style="cursor:pointer" title="Open the live tracker">
                     <div class="eta-display">
                         <p class="eta-label">Estimated Time of Arrival</p>
                         <p class="eta-time" id="eta-time">14 MIN</p>
@@ -339,7 +339,7 @@
 
             async function pollLive() {
                 try {
-                    const res = await fetch('/api/driver', { cache: 'no-store' });
+                    const res = await fetch("api/driver", { cache: "no-store" });
                     if (!res.ok) throw new Error('no api');
                     const data = await res.json();
                     if (typeof data.eta_minutes !== 'number') throw new Error('bad data');

@@ -3,45 +3,58 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>TiLTNin Tow Tracker</title>
-  <link rel="stylesheet" href="styles.css" />
-  <!-- Leaflet CSS -->
+  <title>TiLTN Tow Tracker · Live driver ETA</title>
+  <meta name="description" content="Live tow-truck tracking for TilTN Towing & Transport, Phoenix AZ: driver position, ETA and one-tap call." />
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>Tow Driver Tracker</h1>
-    </header>
+  <header class="top">
+    <a class="brand" href="home.html"><span class="logo">T</span> TiLTN <b>Towing</b></a>
+    <span id="mode" class="pill">connecting…</span>
+  </header>
 
-    <section class="left">
-      <div class="qr-block">
-        <h2>Call Tow</h2>
-        <div id="qrcode"></div>
-        <p><a id="phone-link" href="tel:+16025795145">Call +1 (602) 579-5145</a></p>
+  <main class="grid">
+    <aside class="panel">
+      <div class="card eta-card">
+        <div class="label">Estimated arrival</div>
+        <div id="eta" class="eta">--</div>
+        <div class="bar"><div id="progress"></div></div>
+        <div id="updated" class="muted">Last update: --</div>
       </div>
 
-      <div class="eta-block">
-        <h3>Estimated Time of Arrival</h3>
-        <div id="eta">Loading...</div>
-        <div id="updated">Last update: --</div>
+      <ol class="steps" id="steps">
+        <li data-step="0">Dispatched</li>
+        <li data-step="1">En route</li>
+        <li data-step="2">Arriving</li>
+        <li data-step="3">On scene</li>
+      </ol>
+
+      <div class="card call-card">
+        <div class="label">Call dispatch</div>
+        <div class="call">
+          <div id="qrcode" aria-label="QR code to call dispatch"></div>
+          <div>
+            <a id="phone-link" class="btn" href="tel:+16025795145">📞 (602) 579-5145</a>
+            <p class="muted small">Scan with your phone camera or tap to call. 24/7 in the Phoenix metro.</p>
+          </div>
+        </div>
       </div>
-    </section>
+    </aside>
 
-    <section class="right">
-      <div id="map" style="height:500px;"></div>
+    <section class="map-wrap">
+      <div id="map"></div>
+      <div class="map-chip"><span class="dot"></span> <span id="driver-name">Unit 1</span> · <span id="speed">--</span></div>
     </section>
-  </div>
+  </main>
 
-  <!-- QRCode.js (small lib) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
     integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA==" crossorigin="anonymous"></script>
-
-  <!-- Leaflet JS -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-
   <script src="app.js"></script>
 </body>
 </html>
